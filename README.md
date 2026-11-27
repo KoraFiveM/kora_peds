@@ -2,6 +2,8 @@
 
 Kora android fox add-on peds for FiveM, each with an animated tail.
 
+![Kora peds](docs/preview.gif)
+
 | Model | Ped | Test command (`Config.Debug`) |
 |---|---|---|
 | `kora_ped` | Female | `/koraped` |
@@ -26,7 +28,7 @@ Players need to reconnect after the stream files change.
 
 Created by **Crowley** - **MRC Scripts**
 
-- Store: https://mrcscripts.tebex.io
-- GitHub: https://github.com/gononono64
+- [Store](https://mrcscripts.tebex.io)
+- [GitHub](https://github.com/gononono64)
 
 This credits section must stay in this README in every copy, fork and redistribution. See [LICENSE](LICENSE).

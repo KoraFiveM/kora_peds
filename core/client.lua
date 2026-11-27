@@ -1,7 +1,7 @@
 -- Kora add-on peds. Credits: README.md (must stay intact, see LICENSE).
 KoraPeds = {
     Pelvis = 11816,
-    TailClip = 'sway',
+    TailDict = 'kora_tail',  -- one clip dictionary, one clip per tail (Config.Peds TailClip)
     Tails = {},          -- ped -> { prop, def }
     ByModel = {},
 }
@@ -27,8 +27,8 @@ end
 
 function KoraPeds.AddTail(ped, def)
     RequestModel(def.TailModel)
-    RequestAnimDict(def.TailDict)
-    if not HasModelLoaded(def.TailModel) or not HasAnimDictLoaded(def.TailDict) then return end
+    RequestAnimDict(KoraPeds.TailDict)
+    if not HasModelLoaded(def.TailModel) or not HasAnimDictLoaded(KoraPeds.TailDict) then return end
     -- local on every client: a networked prop crashes other clients on resource restart
     local at = GetEntityCoords(ped)
     local prop = CreateObjectNoOffset(def.TailModel, at.x, at.y, at.z, false, false, false)
@@ -41,15 +41,14 @@ end
 
 -- The looping sway clip does all the motion, so the only script work is this scan.
 CreateThread(function()
-    while true do
+    while Config.Tails do
         local me = GetEntityCoords(PlayerPedId())
         local wanted = {}
         for _, player in ipairs(GetActivePlayers()) do
             local ped = GetPlayerPed(player)
             local def = KoraPeds.ByModel[GetEntityModel(ped)]
             if def then
-                if def.NoLegIk then SetPedLegIkMode(ped, 0) end
-                if Config.Tails and #(GetEntityCoords(ped) - me) < Config.TailRange then
+                if #(GetEntityCoords(ped) - me) < Config.TailRange then
                     wanted[ped] = true
                     local tail = KoraPeds.Tails[ped]
                     if tail and tail.def ~= def then KoraPeds.RemoveTail(ped) tail = nil end
@@ -57,8 +56,8 @@ CreateThread(function()
                     if tail then
                         local visible = IsEntityVisible(ped)
                         if IsEntityVisible(tail.prop) ~= visible then SetEntityVisible(tail.prop, visible, false) end
-                        if not IsEntityPlayingAnim(tail.prop, def.TailDict, KoraPeds.TailClip, 3) then
-                            PlayEntityAnim(tail.prop, KoraPeds.TailClip, def.TailDict, 8.0, true, true, false, 0.0, 0)
+                        if not IsEntityPlayingAnim(tail.prop, KoraPeds.TailDict, def.TailClip, 3) then
+                            PlayEntityAnim(tail.prop, def.TailClip, KoraPeds.TailDict, 8.0, true, true, false, 0.0, 0)
                         end
                     end
                 end
@@ -74,8 +73,6 @@ end)
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
     for ped in pairs(KoraPeds.Tails) do KoraPeds.RemoveTail(ped) end
-    for _, def in ipairs(Config.Peds) do
-        SetModelAsNoLongerNeeded(def.TailModel)
-        RemoveAnimDict(def.TailDict)
-    end
+    for _, def in ipairs(Config.Peds) do SetModelAsNoLongerNeeded(def.TailModel) end
+    RemoveAnimDict(KoraPeds.TailDict)
 end)
