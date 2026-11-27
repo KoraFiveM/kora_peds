@@ -6,9 +6,10 @@ description 'Kora android fox add-on peds (female kora_ped, male kora_ped_male) 
 author 'Crowley - MRC Scripts (https://mrcscripts.tebex.io, https://github.com/gononono64)'
 version '1.0.0'
 
-client_script 'client.lua'
-server_script 'server.lua'
+shared_script 'config.lua'
+client_script 'core/client.lua'
+server_script 'core/server.lua'
 
-files { 'peds.meta' }
-data_file 'PED_METADATA_FILE' 'peds.meta'
+files { 'stream/data/peds.meta' }
+data_file 'PED_METADATA_FILE' 'stream/data/peds.meta'
 data_file 'DLC_ITYP_REQUEST' 'stream/kora_peds.ytyp'

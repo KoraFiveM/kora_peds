@@ -2,27 +2,14 @@
 KoraPeds = {
     Pelvis = 11816,
     TailClip = 'sway',
-    Scan = 500,          -- ms between checks of who needs a tail
-    KeepRange = 80.0,
-    Tails = {},          -- ped -> tail prop
-    Peds = {
-        {
-            Model = `kora_ped`, TailModel = `kora_tail`, TailDict = 'kora_tail',
-            Offset = vector3(0.0608, -0.1358, 0.0),  -- tail root from the pelvis bone
-            NoLegIk = true,  -- her thigh/shin ratio makes leg IK snap the knee 9-15 degrees
-        },
-        {
-            Model = `kora_ped_male`, TailModel = `kora_tail_male`, TailDict = 'kora_tail_male',
-            Offset = vector3(0.0150, -0.1150, -0.0050),
-        },
-    },
+    Tails = {},          -- ped -> { prop, def }
     ByModel = {},
 }
-for _, def in ipairs(KoraPeds.Peds) do KoraPeds.ByModel[def.Model] = def end
+for _, def in ipairs(Config.Peds) do KoraPeds.ByModel[def.Model] = def end
 
--- Set the local player's model; index 1 = female, 2 = male.
+-- Set the local player's model; index into Config.Peds (1 = female, 2 = male).
 RegisterNetEvent('kora_peds:apply', function(index)
-    local def = KoraPeds.Peds[index]
+    local def = Config.Peds[index]
     if not def then return end
     if not IsModelInCdimage(def.Model) then return print('[kora_peds] model not streamed') end
     RequestModel(def.Model)
@@ -62,7 +49,7 @@ CreateThread(function()
             local def = KoraPeds.ByModel[GetEntityModel(ped)]
             if def then
                 if def.NoLegIk then SetPedLegIkMode(ped, 0) end
-                if #(GetEntityCoords(ped) - me) < KoraPeds.KeepRange then
+                if Config.Tails and #(GetEntityCoords(ped) - me) < Config.TailRange then
                     wanted[ped] = true
                     local tail = KoraPeds.Tails[ped]
                     if tail and tail.def ~= def then KoraPeds.RemoveTail(ped) tail = nil end
@@ -80,14 +67,14 @@ CreateThread(function()
         for ped in pairs(KoraPeds.Tails) do
             if not wanted[ped] then KoraPeds.RemoveTail(ped) end
         end
-        Wait(KoraPeds.Scan)
+        Wait(Config.TailScan)
     end
 end)
 
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
     for ped in pairs(KoraPeds.Tails) do KoraPeds.RemoveTail(ped) end
-    for _, def in ipairs(KoraPeds.Peds) do
+    for _, def in ipairs(Config.Peds) do
         SetModelAsNoLongerNeeded(def.TailModel)
         RemoveAnimDict(def.TailDict)
     end
