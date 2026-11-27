@@ -1,0 +1,26 @@
+# kora_peds
+
+Kora android fox add-on peds for FiveM, each with an animated tail.
+
+| Model | Ped | Test command |
+|---|---|---|
+| `kora_ped` | Female | `/koraped` |
+| `kora_ped_male` | Male | `/korapedmale` |
+
+## Install
+
+1. Put the `kora_peds` folder in your server's `resources`.
+2. Add `ensure kora_peds` to `server.cfg`.
+3. Use the model names above in your clothing, character or ped menu, or test with the commands. The commands are restricted (admins with the command ACE, e.g. `group.admin`).
+
+Tails are local props attached to the pelvis and play a looping sway clip. Each client only spawns them for players within 80 m.
+Players need to reconnect after the stream files change.
+
+## Credits
+
+Created by **Crowley** - **MRC Scripts**
+
+- Store: https://mrcscripts.tebex.io
+- GitHub: https://github.com/gononono64
+
+This credits section must stay in this README in every copy, fork and redistribution. See [LICENSE](LICENSE).
