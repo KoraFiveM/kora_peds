@@ -22,7 +22,6 @@ Kora android fox add-on peds for FiveM, each with an animated tail.
 - `TailScan` / `TailRange` - how often (ms) and how close (m) tails are checked and spawned.
 
 Tails are local props attached to the pelvis and play a looping sway clip.
-Players need to reconnect after the stream files change.
 
 ## Credits
 
