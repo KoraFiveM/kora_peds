@@ -15,11 +15,12 @@ RegisterNetEvent('kora_peds:apply', function(index)
         if Config.Debug then print('[kora_peds] model not streamed') end -- print-ok: debug only
         return
     end
-    RequestModel(def.Model)
-    while not HasModelLoaded(def.Model) do Wait(0) end
-    SetPlayerModel(PlayerId(), def.Model)
-    SetPedDefaultComponentVariation(PlayerPedId())
-    SetModelAsNoLongerNeeded(def.Model)
+    -- the model is released once the callback returns
+    local ok = Kora.stream.loadModel(def.Model, function(model)
+        SetPlayerModel(PlayerId(), model)
+        SetPedDefaultComponentVariation(PlayerPedId())
+    end)
+    if not ok and Config.Debug then print('[kora_peds] model failed to load') end -- print-ok: debug only
 end)
 
 function KoraPeds.RemoveTail(ped)
@@ -29,17 +30,19 @@ function KoraPeds.RemoveTail(ped)
 end
 
 function KoraPeds.AddTail(ped, def)
-    RequestModel(def.TailModel)
-    RequestAnimDict(KoraPeds.TailDict)
-    if not HasModelLoaded(def.TailModel) or not HasAnimDictLoaded(KoraPeds.TailDict) then return end
-    -- local on every client: a networked prop crashes other clients on resource restart
-    local at = GetEntityCoords(ped)
-    local prop = CreateObjectNoOffset(def.TailModel, at.x, at.y, at.z, false, false, false)
-    SetEntityCollision(prop, false, false)
-    SetModelAsNoLongerNeeded(def.TailModel)
-    local o = def.Offset
-    AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, KoraPeds.Pelvis), o.x, o.y, o.z, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
-    KoraPeds.Tails[ped] = { prop = prop, def = def }
+    -- the dict stays loaded for the tail clips (removed on resource stop)
+    if not Kora.stream.loadAnimDict(KoraPeds.TailDict) then return end
+    -- the model is released once the callback returns
+    Kora.stream.loadModel(def.TailModel, function(model)
+        if not DoesEntityExist(ped) then return end
+        -- local on every client: a networked prop crashes other clients on resource restart
+        local at = GetEntityCoords(ped)
+        local prop = CreateObjectNoOffset(model, at.x, at.y, at.z, false, false, false)
+        SetEntityCollision(prop, false, false)
+        local o = def.Offset
+        AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, KoraPeds.Pelvis), o.x, o.y, o.z, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+        KoraPeds.Tails[ped] = { prop = prop, def = def }
+    end)
 end
 
 -- The looping sway clip does all the motion, so the only script work is this scan.
