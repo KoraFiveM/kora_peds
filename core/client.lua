@@ -3,6 +3,7 @@ KoraPeds = {
     Pelvis = 11816,
     TailDict = 'kora_tail',  -- one clip dictionary, one clip per tail (Config.Peds TailClip)
     Tails = {},          -- ped -> { prop, def }
+    TailRetry = {},      -- ped -> game time before which a failed tail load is not retried
     ByModel = {},
 }
 for _, def in ipairs(Config.Peds) do KoraPeds.ByModel[def.Model] = def end
@@ -30,10 +31,19 @@ function KoraPeds.RemoveTail(ped)
 end
 
 function KoraPeds.AddTail(ped, def)
+    if GetGameTimer() < (KoraPeds.TailRetry[ped] or 0) then return end
+    -- Kora.stream asserts on a missing asset and blocks while waiting, so check first and keep waits short
+    if not DoesAnimDictExist(KoraPeds.TailDict) or not IsModelValid(def.TailModel) then
+        KoraPeds.TailRetry[ped] = GetGameTimer() + 30000
+        return
+    end
     -- the dict stays loaded for the tail clips (removed on resource stop)
-    if not Kora.stream.loadAnimDict(KoraPeds.TailDict) then return end
+    if not Kora.stream.loadAnimDict(KoraPeds.TailDict, nil, { timeout = 1500 }) then
+        KoraPeds.TailRetry[ped] = GetGameTimer() + 30000
+        return
+    end
     -- the model is released once the callback returns
-    Kora.stream.loadModel(def.TailModel, function(model)
+    local loaded = Kora.stream.loadModel(def.TailModel, function(model)
         if not DoesEntityExist(ped) then return end
         -- local on every client: a networked prop crashes other clients on resource restart
         local at = GetEntityCoords(ped)
@@ -42,7 +52,8 @@ function KoraPeds.AddTail(ped, def)
         local o = def.Offset
         AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, KoraPeds.Pelvis), o.x, o.y, o.z, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
         KoraPeds.Tails[ped] = { prop = prop, def = def }
-    end)
+    end, { timeout = 1500 })
+    if not loaded then KoraPeds.TailRetry[ped] = GetGameTimer() + 30000 end
 end
 
 -- The looping sway clip does all the motion, so the only script work is this scan.
@@ -71,6 +82,9 @@ CreateThread(function()
         end
         for ped in pairs(KoraPeds.Tails) do
             if not wanted[ped] then KoraPeds.RemoveTail(ped) end
+        end
+        for ped in pairs(KoraPeds.TailRetry) do
+            if not wanted[ped] then KoraPeds.TailRetry[ped] = nil end
         end
         Wait(Config.TailScan)
     end
