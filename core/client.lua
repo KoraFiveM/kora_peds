@@ -15,8 +15,7 @@ RegisterNetEvent('kora_peds:apply', function(index)
         if Config.Debug then print('[kora_peds] model not streamed') end -- print-ok: debug only
         return
     end
-    RequestModel(def.Model)
-    while not HasModelLoaded(def.Model) do Wait(0) end
+    if not Kora.stream.loadModel(def.Model) then return end
     SetPlayerModel(PlayerId(), def.Model)
     SetPedDefaultComponentVariation(PlayerPedId())
     SetModelAsNoLongerNeeded(def.Model)

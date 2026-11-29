@@ -7,7 +7,12 @@ description 'Kora android fox add-on peds (female kora_ped, male kora_ped_male) 
 author 'Crowley - MRC Scripts (https://mrcscripts.tebex.io, https://github.com/gononono64)'
 version '1.0.0'
 
-shared_script 'config.lua'
+dependency 'kora_lib'
+
+shared_scripts {
+    '@kora_lib/init.lua',
+    'config.lua',
+}
 client_script 'core/client.lua'
 server_script 'core/server.lua'
 
