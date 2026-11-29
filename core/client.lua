@@ -12,7 +12,7 @@ RegisterNetEvent('kora_peds:apply', function(index)
     local def = Config.Peds[index]
     if not def then return end
     if not IsModelInCdimage(def.Model) then
-        if Config.Debug then print('[kora_peds] model not streamed') end
+        if Config.Debug then print('[kora_peds] model not streamed') end -- print-ok: debug only
         return
     end
     RequestModel(def.Model)

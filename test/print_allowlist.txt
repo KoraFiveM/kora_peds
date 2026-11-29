@@ -1,2 +1,0 @@
-# path:reason -- raw print/console output intentionally kept (read by the org CI print check).
-core/client.lua:console command or logger sink output by design
