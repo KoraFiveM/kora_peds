@@ -1,5 +1,5 @@
 Config = {
-    Debug = true,       -- true registers the admin test commands /koraped and /korapedmale
+    Debug = false,      -- true registers the admin test commands /koraped and /korapedmale
     Tails = true,        -- false turns off the tail props and their loop
     TailScan = 500,      -- ms between checks of who needs a tail
     TailRange = 80.0,    -- tails are only spawned for players this close

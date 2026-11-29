@@ -11,7 +11,10 @@ for _, def in ipairs(Config.Peds) do KoraPeds.ByModel[def.Model] = def end
 RegisterNetEvent('kora_peds:apply', function(index)
     local def = Config.Peds[index]
     if not def then return end
-    if not IsModelInCdimage(def.Model) then return print('[kora_peds] model not streamed') end
+    if not IsModelInCdimage(def.Model) then
+        if Config.Debug then print('[kora_peds] model not streamed') end
+        return
+    end
     RequestModel(def.Model)
     while not HasModelLoaded(def.Model) do Wait(0) end
     SetPlayerModel(PlayerId(), def.Model)

@@ -1,5 +1,6 @@
 fx_version 'cerulean'
 game 'gta5'
+lua54 'yes'
 
 name 'kora_peds'
 description 'Kora android fox add-on peds (female kora_ped, male kora_ped_male) with animated tails'
