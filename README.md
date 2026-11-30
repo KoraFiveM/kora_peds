@@ -31,3 +31,7 @@ Created by **Crowley** - **MRC Scripts**
 - [GitHub](https://github.com/gononono64)
 
 This credits section must stay in this README in every copy, fork and redistribution. See [LICENSE](LICENSE).
+
+## Licence: third-party assets, licence not yet confirmed for redistribution
+
+This resource is not Kora-authored. It is covered by the Crowley - MRC Scripts licence in [LICENSE](LICENSE), which permits use, copying, modification and redistribution only while the Credits section above stays intact. Kora has not changed this licence. Redistribution terms for the bundled stream assets are not yet confirmed.
