@@ -2,7 +2,7 @@
 
 Kora android fox add-on peds for FiveM, each with an animated tail.
 
-![Kora peds](docs/preview.gif)
+![Kora peds](.workspace/docs/preview.gif)
 
 | Model | Ped | Test command (`Config.Debug`) |
 |---|---|---|
